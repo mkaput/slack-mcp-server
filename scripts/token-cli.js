@@ -46,7 +46,7 @@ function storageModeLine() {
 }
 
 async function showStatus() {
-  const creds = loadTokensReadOnly();
+  const creds = await loadTokensReadOnly();
   // Storage info is read AFTER the load so it reflects a migration the load
   // may have just performed (plaintext_file_present would otherwise be stale).
   const { storage, line } = storageModeLine();
@@ -118,7 +118,7 @@ async function manualRefresh() {
     process.exit(1);
   }
 
-  saveTokens(token, cookie);
+  await saveTokens(token, cookie);
   console.log("");
   console.log("Tokens saved!");
 
@@ -139,14 +139,14 @@ async function autoExtract() {
   console.log("  - You're logged in");
   console.log("");
 
-  const tokens = extractFromChrome();
+  const tokens = await extractFromChrome();
   if (!tokens) {
     console.log("Failed to extract tokens from Chrome.");
     console.log("Try manual entry: npm run tokens:refresh");
     process.exit(1);
   }
 
-  saveTokens(tokens.token, tokens.cookie);
+  await saveTokens(tokens.token, tokens.cookie);
   console.log("Tokens extracted and saved!");
 
   try {

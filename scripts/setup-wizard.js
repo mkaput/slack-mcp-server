@@ -24,6 +24,7 @@ import {
   getStorageModeDetail,
   setPersistedStorageMode,
   ACTIVE_PROFILE,
+  EXPECTED_TEAM_ID,
 } from "../lib/token-store.js";
 import { PUBLIC_METADATA, RELEASE_VERSION } from "../lib/public-metadata.js";
 
@@ -72,11 +73,11 @@ function savedMessage() {
  * into the action that fixes it. The success message only prints after the
  * save (including plaintext removal) fully succeeded.
  */
-function persistTokens(token, cookie) {
+async function persistTokens(token, cookie) {
   print();
   print(`Writing to ${storageDestination()}...`);
   try {
-    saveTokens(token, cookie);
+    await saveTokens(token, cookie);
   } catch (e) {
     error(`Could not save tokens: ${e.message}`);
     if (e.code === 'keychain_write_failed' || e.code === 'keychain_unavailable') {
@@ -161,6 +162,10 @@ async function validateTokens(token, cookie) {
       return { valid: false, error: result.error || "auth.test_failed" };
     }
 
+    if (EXPECTED_TEAM_ID && result.team_id !== EXPECTED_TEAM_ID) {
+      return { valid: false, error: "workspace_mismatch" };
+    }
+
     return { valid: true, user: result.user, team: result.team, userId: result.user_id };
   } catch (e) {
     return { valid: false, error: e.message };
@@ -224,7 +229,7 @@ async function runMacOSSetup(rl) {
   print("Checking for Chrome...");
 
   // Check if Chrome is running with a Slack tab
-  const tokens = extractFromChrome();
+  const tokens = await extractFromChrome();
 
   if (!tokens) {
     const extractionError = getLastExtractionError();
@@ -349,7 +354,7 @@ async function runManualSetup(rl) {
   if (!cookie && IS_MACOS) {
     print();
     print("Extracting session cookie from Chrome...");
-    const chromeTokens = extractFromChrome();
+    const chromeTokens = await extractFromChrome();
     if (chromeTokens?.cookie) {
       cookie = chromeTokens.cookie;
       success("Cookie extracted from Chrome automatically");
