@@ -18,6 +18,7 @@
   },
   "scripts": {
     "test": "node --test",
+    "build:stdio": "bun build src/server-bundle.js --target=node --format=cjs --minify --outfile=dist/slack-mcp-server.cjs",
     "start": "node src/server.js",
     "http": "node src/server-http.js",
     "web": "node src/web-server.js",

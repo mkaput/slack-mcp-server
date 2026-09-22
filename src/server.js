@@ -36,7 +36,7 @@ const BACKGROUND_REFRESH_INTERVAL = 4 * 60 * 60 * 1000;
 const ACTIVE_TOOLS = getActiveToolProfile();
 
 // Main entry point
-async function main() {
+export async function main() {
   // Check for credentials at startup
   const credentials = await loadTokensReadOnly().catch(error => {
     if (!error.code?.startsWith("workspace_")) throw error;

@@ -1,0 +1,20 @@
+amends "package://github.com/jdx/hk/releases/download/v1.54.1/hk@1.54.1#/Config.pkl"
+
+local bundleSteps = new Mapping<String, Step> {
+  ["stdio-bundle"] {
+    check = "output=$(mktemp); trap 'rm -f \"$output\"' EXIT; bun build src/server-bundle.js --target=node --format=cjs --minify --outfile=\"$output\" >/dev/null && cmp \"$output\" dist/slack-mcp-server.cjs"
+    fix = "npm run build:stdio"
+    stage = "dist/slack-mcp-server.cjs"
+    exclusive = true
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    steps = bundleSteps
+  }
+  ["check"] {
+    steps = bundleSteps
+  }
+}

@@ -2,3 +2,6 @@
 *.html linguist-documentation
 index.html linguist-vendored
 public/*.html linguist-documentation
+
+# Keep generated bundles out of language statistics and collapsed in diffs.
+dist/** linguist-generated=true -whitespace
